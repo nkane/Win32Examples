@@ -24,6 +24,22 @@ toolchains and launches each one on a Windows runner.
 All examples are built as Unicode (`UNICODE` / `_UNICODE` defined), as the book recommends.
 They also compile cleanly as ANSI.
 
+## Screenshots
+
+Captured automatically by CI on a `windows-latest` runner (Windows Server 2025, 1024x768):
+
+| `hellomsg` | `screensize` |
+|---|---|
+| ![hellomsg](docs/screenshots/hellomsg.png) | ![screensize](docs/screenshots/screensize.png) |
+
+| `hellowindow` | `sysmets` |
+|---|---|
+| ![hellowindow](docs/screenshots/hellowindow.png) | ![sysmets](docs/screenshots/sysmets.png) |
+
+| `devcaps1` |
+|---|
+| ![devcaps1](docs/screenshots/devcaps1.png) |
+
 ## Building
 
 Every build drops five `.exe` files: `hellomsg`, `screensize`, `hellowindow`, `sysmets`
@@ -125,6 +141,7 @@ directory) to hear it. Without the file the program stays silent.
 │   └── system-metrics-text/  #   main.c + sysmetrics.h
 ├── chapter5/                 # Basic Drawing
 │   └── devcaps1/
+├── docs/screenshots/         # CI-captured screenshots used in this README
 └── .github/workflows/ci.yml
 ```
 
