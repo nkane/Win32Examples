@@ -51,6 +51,8 @@ jobs:
               [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
               [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
               [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+              // DWMWA_EXTENDED_FRAME_BOUNDS (9): visible frame, without the invisible resize border
+              [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attr, out RECT rect, int size);
           }
           '@
           [Win]::SetProcessDPIAware() | Out-Null
@@ -74,7 +76,9 @@ jobs:
               [Win]::SetForegroundWindow($hwnd) | Out-Null
               Start-Sleep -Milliseconds 500
               $r = New-Object Win+RECT
-              [Win]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+              if ([Win]::DwmGetWindowAttribute($hwnd, 9, [ref]$r, 16) -ne 0) {
+                [Win]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+              }
               $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
               $bmp = New-Object System.Drawing.Bitmap $w, $h
               $g = [System.Drawing.Graphics]::FromImage($bmp)

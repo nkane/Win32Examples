@@ -11,7 +11,8 @@ resolution in pixels, color depth, palette size, logical DPI, pixel aspect ratio
   units (`cxChar`, `cxCaps`, `cyChar`) computed in `WM_CREATE`, as in Chapter 4.
 * **Text output** - `TextOut`, `wsprintf` and `SetTextAlign` for a right-aligned value column.
 
-Note that on modern Windows several values (`NUMCOLORS`, `SIZEPALETTE`, `NUMRESERVED`,
-`PDEVICESIZE`) are legacy and report `-1` or `0` on true-color displays, and that
-`LOGPIXELSX/Y` reflect the process's DPI awareness (these examples are not DPI-aware, so
-expect 96).
+Note that several of these values (`NUMCOLORS`, `SIZEPALETTE`, `NUMRESERVED`, `PDEVICESIZE`,
+`NUMPENS`, `NUMBRUSHES`) date from palette-based and plotter-era displays and are mostly
+meaningless on a modern true-color display (`NUMCOLORS` reports `-1`, for example). The
+`LOGPIXELSX/Y` values reflect the process's DPI awareness; these examples are not DPI-aware,
+so expect 96.
