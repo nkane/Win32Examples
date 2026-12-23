@@ -582,7 +582,7 @@ switch (iMsg)
 		// [process WM_PAINT message]
 		return 0;
 	case WM_DESTROY:
-		// [process WM_DESTORY message]
+		// [process WM_DESTROY message]
 		return 0;
 }
 
@@ -590,15 +590,15 @@ return DefWindowProc(hwnd, iMsg, wParam, lParam);
 
 ```
 
-It is important to call DefWindowProc for default processing of all messages that your window procedure does not process; otherwise, behavior regarded as normal such as beinng able to terminate the program, will not work.
+It is important to call DefWindowProc for default processing of all messages that your window procedure does not process; otherwise, behavior regarded as normal such as being able to terminate the program, will not work.
 
 ### Playing a Sound File
-The function PlaySound is called in order have a sound played - in the example, it was requested to have the sound played asynchronously - that is, the PlaySound function call is to return as soon as the sound file starts
+The function PlaySound is called in order to have a sound played - in the example, it was requested to have the sound played asynchronously - that is, the PlaySound function call is to return as soon as the sound file starts
 playing without waiting for it to complete. 
 
 ```C
 
-PlaySound(TEXT("hellwin.wav"), NULL, (SND_FILENAME | SND_ASYNC));
+PlaySound(TEXT("hellowin.wav"), NULL, (SND_FILENAME | SND_ASYNC));
 
 ```
 
@@ -647,7 +647,7 @@ DrawText, as the name impies, draws text - since this function draws something t
 argument is set to -1 to indicate that the text string is terminated with a zero character. The last argument to DrawText is a series of bit flags defined in WINUSER.H - although DrawText seems to be a GDI function
 call because it displays output, it is actually considered part of the User module because it is fairly high-level drawing function.
 
-### The WM_DESTORY Message
+### The WM_DESTROY Message
 This message indicates that Windows is in the process of destorying a window based on a command from the user. THe message is a result of the user clicking on the close button or selecting close from
 the program's system menu. Earlier it was mentioned that GetMessage returns nonzero for any message other than WM_QUIT that it retrieves from the message queue. When GetMessage retrieves a WM_QUIT message,
 GetMessage returns 0 - causing WinMain to drop out of the message loop and executres the following state:

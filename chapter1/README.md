@@ -1,14 +1,14 @@
 # Chapter 1 - The Basics 
 
 ### Header Files
-* WINDEF.H 	: Basic type definiton.
-* WININT.H 	: Type definition for Unicode support.
+* WINDEF.H 	: Basic type definition.
+* WINNT.H 	: Type definition for Unicode support.
 * WINBASE.H 	: Kernel functions.
 * WINUSER.H	: User interface functions.
-* WINGDI.H	: Graphicsdevice interface functions.
+* WINGDI.H	: Graphics device interface functions.
 
 ### Program Entry Point
-Windows program entry point is "WinMain", and it is declared in "WINBASE.H". WinMain can appear like the follow:
+A Windows program's entry point is "WinMain", and it is declared in "WINBASE.H". WinMain can appear like the following:
 
 ```C
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
