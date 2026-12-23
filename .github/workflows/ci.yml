@@ -1,0 +1,96 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  msvc:
+    name: MSVC (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: build.bat (cl.exe, /W4 /WX)
+        shell: cmd
+        run: build.bat
+
+      - name: Per-example build.bat
+        shell: cmd
+        run: |
+          for %%d in (chapter1\helloworld chapter2\screensize chapter3\hellowindow chapter4\system-metrics-text chapter5\devcaps1) do (
+            pushd %%d || exit /b 1
+            call build.bat || exit /b 1
+            popd
+          )
+
+      - name: CMake (MSVC, warnings as errors)
+        run: |
+          cmake -S . -B build/cmake -DWIN32EX_WARNINGS_AS_ERRORS=ON
+          cmake --build build/cmake --config Release
+
+      - name: Smoke-run each example and capture screenshots
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory -Force screenshots | Out-Null
+          $failed = @()
+          foreach ($name in 'hellomsg','screensize','hellowindow','sysmets','devcaps1') {
+            $exe = Join-Path $PWD "build\$name.exe"
+            $p = Start-Process -FilePath $exe -WorkingDirectory build -PassThru
+            Start-Sleep -Seconds 3
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save("screenshots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            if ($p.HasExited) {
+              Write-Host "::error::$name exited early with code $($p.ExitCode)"
+              $failed += $name
+            } else {
+              Write-Host "$name is running (pid $($p.Id))"
+              Stop-Process -Id $p.Id -Force
+            }
+          }
+          if ($failed.Count -gt 0) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows
+          path: screenshots/
+          if-no-files-found: ignore
+
+  mingw:
+    name: mingw-w64 cross-compile (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mingw-w64
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 cmake
+
+      - name: build.sh (warnings as errors)
+        run: WERROR=1 ./build.sh
+
+      - name: CMake with mingw-w64 toolchain
+        run: |
+          cmake -S . -B build/cmake-mingw \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake \
+            -DWIN32EX_WARNINGS_AS_ERRORS=ON
+          cmake --build build/cmake-mingw
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win32examples-mingw-x64
+          path: build/mingw/*.exe
