@@ -1,20 +1,23 @@
 /*
- *  sysmetrics.h
- *
+ *  sysmetrics.h -- table of GetSystemMetrics() indices shown by main.c
+ *  (Programming Windows, 5th Edition, Chapter 4: SYSMETS).
  */
 
+#ifndef SYSMETRICS_H
+#define SYSMETRICS_H
+
 #define len(array) (sizeof(array)/sizeof(array[0]))
-#define numlines (len(sysMetrics))
+#define numlines ((int)len(sysMetrics))
 
 typedef struct _sysMetric
 {
     int     iIndex;
-    TCHAR   *szLabel;
-    TCHAR   *szDescription;
+    const TCHAR *szLabel;
+    const TCHAR *szDescription;
 } SysMetric;
 
 
-SysMetric sysMetrics[] =
+static const SysMetric sysMetrics[] =
 {
     {
         SM_CXSCREEN, TEXT("SM_CXSCREEN"), TEXT("Screen width in pixels")
@@ -23,10 +26,10 @@ SysMetric sysMetrics[] =
         SM_CYSCREEN, TEXT("SM_CYSCREEN"), TEXT("Screen height in pixels")
     },
     {
-        SM_CXVSCROLL, TEXT("SM_CXSCROLL"), TEXT("Vertical scroll width")
+        SM_CXVSCROLL, TEXT("SM_CXVSCROLL"), TEXT("Vertical scroll width")
     },
     {
-        SM_CYHSCROLL, TEXT("SM_CYSCROLL"), TEXT("Horizontal scroll height")
+        SM_CYHSCROLL, TEXT("SM_CYHSCROLL"), TEXT("Horizontal scroll height")
     },
     {
         SM_CYCAPTION, TEXT("SM_CYCAPTION"), TEXT("Caption bar height")
@@ -80,7 +83,7 @@ SysMetric sysMetrics[] =
         SM_CYVSCROLL, TEXT("SM_CYVSCROLL"), TEXT("Vertical scroll arrow height") 
     },
     {
-        SM_CXHSCROLL, TEXT("SM_CXHTHUMB"), TEXT("Horizontal scroll arrow width")
+        SM_CXHSCROLL, TEXT("SM_CXHSCROLL"), TEXT("Horizontal scroll arrow width")
     },
     {
         SM_DEBUG, TEXT("SM_DEBUG"), TEXT("Debug version flag")
@@ -179,7 +182,7 @@ SysMetric sysMetrics[] =
         SM_CXMINIMIZED, TEXT("SM_CXMINIMIZED"), TEXT("Minimized window width")
     },
     {
-        SM_CYMINIMIZED, TEXT("SM_CXMINIMIZED"), TEXT("Minimized window height")
+        SM_CYMINIMIZED, TEXT("SM_CYMINIMIZED"), TEXT("Minimized window height")
     },
     {
         SM_CXMAXTRACK, TEXT("SM_CXMAXTRACK"), TEXT("Maximum draggable width")
@@ -188,7 +191,7 @@ SysMetric sysMetrics[] =
         SM_CYMAXTRACK, TEXT("SM_CYMAXTRACK"), TEXT("Maximum draggable height")
     },
     {
-        SM_CXMAXIMIZED, TEXT("SM_CXMAXIMIED"), TEXT("Width of maximized window")
+        SM_CXMAXIMIZED, TEXT("SM_CXMAXIMIZED"), TEXT("Width of maximized window")
     },
     {
         SM_CYMAXIMIZED, TEXT("SM_CYMAXIMIZED"), TEXT("Height of maximized window")
@@ -209,10 +212,10 @@ SysMetric sysMetrics[] =
         SM_SHOWSOUNDS, TEXT("SM_SHOWSOUNDS"), TEXT("Present sounds visually")
     },
     {
-        SM_CXMENUCHECK, TEXT("SM_CXMENUCHECK"), TEXT("Menu check-mark height")
+        SM_CXMENUCHECK, TEXT("SM_CXMENUCHECK"), TEXT("Menu check-mark width")
     },
     {
-        SM_CYMENUCHECK, TEXT("SM_CYMENUCHECK"), TEXT("Menu check-mark width")
+        SM_CYMENUCHECK, TEXT("SM_CYMENUCHECK"), TEXT("Menu check-mark height")
     },
     {
         SM_SLOWMACHINE, TEXT("SM_SLOWMACHINE"), TEXT("Slow processor flag")
@@ -242,3 +245,5 @@ SysMetric sysMetrics[] =
         SM_SAMEDISPLAYFORMAT, TEXT("SM_SAMEDISPLAYFORMAT"), TEXT("Same color format flag")
     }
 };
+
+#endif /* SYSMETRICS_H */

@@ -1,3 +1,9 @@
+/*
+ * hellowindow.c -- HELLOWIN: registers a window class, creates a window and
+ * runs a message loop; WM_PAINT draws centered text.
+ * Programming Windows, 5th Edition, Chapter 3.
+ */
+
 #include <windows.h>
 
 LRESULT CALLBACK WndProc (HWND, UINT, WPARAM, LPARAM);
@@ -10,13 +16,16 @@ int WINAPI WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	MSG		msg;
 	WNDCLASS	wndclass;
 
+	UNREFERENCED_PARAMETER(hPrevInstance);
+	UNREFERENCED_PARAMETER(szCmdLine);
+
 	wndclass.style 			= CS_HREDRAW | CS_VREDRAW;
 	wndclass.lpfnWndProc		= WndProc;
 	wndclass.cbClsExtra		= 0;
 	wndclass.cbWndExtra 		= 0;
 	wndclass.hInstance		= hInstance;
 	wndclass.hIcon			= LoadIcon(NULL, IDI_APPLICATION);
-	wndclass.hCursor		= LoadIcon(NULL, IDC_ARROW);
+	wndclass.hCursor		= LoadCursor(NULL, IDC_ARROW);
 	wndclass.hbrBackground		= (HBRUSH)GetStockObject(WHITE_BRUSH);
 	wndclass.lpszMenuName 		= NULL;
 	wndclass.lpszClassName		= szAppName;
@@ -25,6 +34,7 @@ int WINAPI WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	{
 		MessageBox(NULL, TEXT("This program requires Windows NT!"),
 			   szAppName, MB_ICONERROR);
+		return 0;
 	}
 
 	hwnd = CreateWindow(szAppName,				// window class name
@@ -49,7 +59,7 @@ int WINAPI WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		DispatchMessage(&msg);
 	}
 
-	return msg.wParam;
+	return (int)msg.wParam;
 }
 
 
@@ -63,7 +73,9 @@ LRESULT CALLBACK WndProc (HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 	{
 		case WM_CREATE:
 		{
-			PlaySound(TEXT("hellowin.wav"), NULL, SND_FILENAME | SND_ASYNC);
+			// Plays hellowin.wav from the working directory if present
+			// (not shipped with this repo); SND_NODEFAULT keeps it silent otherwise.
+			PlaySound(TEXT("hellowin.wav"), NULL, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
 			return 0;
 		} break;
 

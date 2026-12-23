@@ -1,40 +1,40 @@
 /*
- *  devcaps
- *
+ *  main.c -- DEVCAPS1: displays GetDeviceCaps() information for the video display.
+ *  Programming Windows, 5th Edition, Chapter 5.
  */
 
 #include <windows.h>
 
 #define numlines ((int) (sizeof devcaps / sizeof devcaps[0]))
 
-struct 
+static const struct
 {
     int     iIndex;
-    TCHAR   *szLabel;
-    TCHAR   *szDesc;
+    const TCHAR *szLabel;
+    const TCHAR *szDesc;
 }
 devcaps [] =
 {
-    HORZSIZE,       TEXT("HORZSIZE"),     TEXT("Width in millimeters"),
-    VERTSIZE,       TEXT("VERTSIZE"),     TEXT("Height in millimeters"),
-    HORZRES,        TEXT("HORZRES"),      TEXT("Width in pixels:"),
-    VERTRES,        TEXT("VERTRES"),      TEXT("Height in pixels"),
-    BITSPIXEL,      TEXT("BITSPIXEL"),    TEXT("Color bits per pixel"),
-    PLANES,         TEXT("PLANES"),       TEXT("Number of color planes:"),
-    NUMBRUSHES,     TEXT("NUMBRUSHES"),   TEXT("Number of device brushes:"),
-    NUMPENS,        TEXT("NUMPENS"),      TEXT("Number of device pens:"),
-    NUMMARKERS,     TEXT("NUMMARKERS"),   TEXT("Number of device markers:"),
-    NUMFONTS,       TEXT("NUMFONTS"),     TEXT("Number of device fonts:"),
-    NUMCOLORS,      TEXT("NUMCOLORS"),    TEXT("Number of device colors:"),
-    PDEVICESIZE,    TEXT("PDEVICESIZE"),  TEXT("Size of device structure:"),
-    ASPECTX,        TEXT("ASPECTX"),      TEXT("Relative width of pixel:"),
-    ASPECTY,        TEXT("ASPECTY"),      TEXT("Relative height of pixel:"),
-    ASPECTXY,       TEXT("ASPECTXY"),     TEXT("Relative diagonal of pixel:"),
-    LOGPIXELSX,     TEXT("LOGPIXELSX"),   TEXT("Horizonal dots per inch:"),
-    LOGPIXELSY,     TEXT("LOGPIXELSY"),   TEXT("Vertical dots per inch:"),
-    SIZEPALETTE,    TEXT("SIZEPALETTE"),  TEXT("Number of palette entries:"),
-    NUMRESERVED,    TEXT("NUMRESERVED"),  TEXT("Reserved palette entries:"),
-    COLORRES,       TEXT("COLORRES"),     TEXT("Actual color resolution:"),
+    { HORZSIZE,       TEXT("HORZSIZE"),     TEXT("Width in millimeters:") },
+    { VERTSIZE,       TEXT("VERTSIZE"),     TEXT("Height in millimeters:") },
+    { HORZRES,        TEXT("HORZRES"),      TEXT("Width in pixels:") },
+    { VERTRES,        TEXT("VERTRES"),      TEXT("Height in pixels:") },
+    { BITSPIXEL,      TEXT("BITSPIXEL"),    TEXT("Color bits per pixel:") },
+    { PLANES,         TEXT("PLANES"),       TEXT("Number of color planes:") },
+    { NUMBRUSHES,     TEXT("NUMBRUSHES"),   TEXT("Number of device brushes:") },
+    { NUMPENS,        TEXT("NUMPENS"),      TEXT("Number of device pens:") },
+    { NUMMARKERS,     TEXT("NUMMARKERS"),   TEXT("Number of device markers:") },
+    { NUMFONTS,       TEXT("NUMFONTS"),     TEXT("Number of device fonts:") },
+    { NUMCOLORS,      TEXT("NUMCOLORS"),    TEXT("Number of device colors:") },
+    { PDEVICESIZE,    TEXT("PDEVICESIZE"),  TEXT("Size of device structure:") },
+    { ASPECTX,        TEXT("ASPECTX"),      TEXT("Relative width of pixel:") },
+    { ASPECTY,        TEXT("ASPECTY"),      TEXT("Relative height of pixel:") },
+    { ASPECTXY,       TEXT("ASPECTXY"),     TEXT("Relative diagonal of pixel:") },
+    { LOGPIXELSX,     TEXT("LOGPIXELSX"),   TEXT("Horizontal dots per inch:") },
+    { LOGPIXELSY,     TEXT("LOGPIXELSY"),   TEXT("Vertical dots per inch:") },
+    { SIZEPALETTE,    TEXT("SIZEPALETTE"),  TEXT("Number of palette entries:") },
+    { NUMRESERVED,    TEXT("NUMRESERVED"),  TEXT("Reserved palette entries:") },
+    { COLORRES,       TEXT("COLORRES"),     TEXT("Actual color resolution:") },
 };
 
 LRESULT CALLBACK
@@ -47,6 +47,9 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdSh
     HWND         hwnd;
     MSG          msg;
     WNDCLASS     wndclass;
+
+    UNREFERENCED_PARAMETER(hPrevInstance);
+    UNREFERENCED_PARAMETER(szCmdLine);
 
     wndclass.style              = (CS_HREDRAW | CS_VREDRAW);
     wndclass.lpfnWndProc        = WndProc;
@@ -81,7 +84,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdSh
         DispatchMessage(&msg);
     }
 
-    return msg.wParam;
+    return (int)msg.wParam;
 }
 
 LRESULT CALLBACK

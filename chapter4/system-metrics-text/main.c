@@ -1,6 +1,6 @@
 /*
- *  main.c
- *
+ *  main.c -- SYSMETS: scrollable list of GetSystemMetrics() values.
+ *  Programming Windows, 5th Edition, Chapter 4.
  */
 
 #include <windows.h>
@@ -17,6 +17,9 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdSh
     HWND hwnd;
     MSG msg;
     WNDCLASS wndclass;
+
+    UNREFERENCED_PARAMETER(hPrevInstance);
+    UNREFERENCED_PARAMETER(szCmdLine);
 
     wndclass.style          = (CS_HREDRAW | CS_VREDRAW);
     wndclass.lpfnWndProc    = WndProc;
@@ -49,7 +52,7 @@ WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR szCmdLine, int iCmdSh
         TranslateMessage(&msg);
         DispatchMessage(&msg);
     }
-    return msg.wParam;
+    return (int)msg.wParam;
 }
 
 LRESULT CALLBACK
