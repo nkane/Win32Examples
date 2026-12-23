@@ -14,7 +14,7 @@ jobs:
     name: MSVC (windows-latest)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -41,30 +41,53 @@ jobs:
       - name: Smoke-run each example and capture screenshots
         shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Win {
+              [StructLayout(LayoutKind.Sequential)]
+              public struct RECT { public int Left, Top, Right, Bottom; }
+              [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+              [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+              [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+          }
+          '@
+          [Win]::SetProcessDPIAware() | Out-Null
           New-Item -ItemType Directory -Force screenshots | Out-Null
           $failed = @()
           foreach ($name in 'hellomsg','screensize','hellowindow','sysmets','devcaps1') {
             $exe = Join-Path $PWD "build\$name.exe"
             $p = Start-Process -FilePath $exe -WorkingDirectory build -PassThru
             Start-Sleep -Seconds 3
-            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-            $bmp.Save("screenshots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
-            $g.Dispose(); $bmp.Dispose()
+            $p.Refresh()
             if ($p.HasExited) {
               Write-Host "::error::$name exited early with code $($p.ExitCode)"
               $failed += $name
-            } else {
-              Write-Host "$name is running (pid $($p.Id))"
-              Stop-Process -Id $p.Id -Force
+              continue
             }
+            $hwnd = $p.MainWindowHandle
+            if ($hwnd -eq [IntPtr]::Zero) {
+              Write-Host "::error::$name is running but has no visible top-level window"
+              $failed += $name
+            } else {
+              [Win]::SetForegroundWindow($hwnd) | Out-Null
+              Start-Sleep -Milliseconds 500
+              $r = New-Object Win+RECT
+              [Win]::GetWindowRect($hwnd, [ref]$r) | Out-Null
+              $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+              $bmp = New-Object System.Drawing.Bitmap $w, $h
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
+              $bmp.Save("screenshots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $g.Dispose(); $bmp.Dispose()
+              Write-Host "$name is running (pid $($p.Id)), window '$($p.MainWindowTitle)' ${w}x${h}"
+            }
+            Stop-Process -Id $p.Id -Force
           }
           if ($failed.Count -gt 0) { exit 1 }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots-windows
@@ -75,7 +98,7 @@ jobs:
     name: mingw-w64 cross-compile (ubuntu-latest)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install mingw-w64
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 cmake
@@ -90,7 +113,7 @@ jobs:
             -DWIN32EX_WARNINGS_AS_ERRORS=ON
           cmake --build build/cmake-mingw
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: win32examples-mingw-x64
           path: build/mingw/*.exe
