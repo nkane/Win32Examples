@@ -1,6 +1,12 @@
-IF NOT EXIST .\build MKDIR .\build
-PUSHD .\build
+@echo off
+rem Build this example only with MSVC into .\build\ (see ..\..\build.bat to build everything).
+rem Run from a "Developer Command Prompt for VS".
 
-cl /MTd /Od /Zi /nologo ..\main.c /link /opt:ref user32.lib gdi32.lib winmm.lib
+if not exist .\build mkdir .\build
+pushd .\build
 
-POPD
+cl /nologo /W4 /WX /Od /Zi /MTd /DUNICODE /D_UNICODE /Fesysmets.exe ..\main.c /link /subsystem:windows /opt:ref user32.lib gdi32.lib
+set ERR=%errorlevel%
+
+popd
+exit /b %ERR%

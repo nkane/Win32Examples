@@ -47,3 +47,20 @@ Session.vim
 
 # vim-auto-generated tag files
 tags
+
+# Build output (build.bat, build.sh, CMake)
+build/
+out/
+*.pdb
+*.ilk
+*.exp
+*.res
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.suo
+*.user
+*.sln
+*.vcxproj*
+CMakeUserPresets.json
